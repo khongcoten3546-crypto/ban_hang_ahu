@@ -1,0 +1,1266 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AHU - Thời trang Cao cấp</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<div id="app">
+
+  <!-- ===== NAVBAR ===== -->
+  <nav id="navbar">
+    <div class="navbar-inner">
+      <div class="navbar-left">
+        <!-- Desktop nav -->
+        <div class="nav-links-desktop">
+          <span class="nav-link-item nav-color-top" id="nav-shop-link" onclick="navigateTo('products')">Cửa hàng</span>
+          <span class="nav-link-item nav-color-top" id="nav-contact-link" onclick="navigateTo('contact')">Liên hệ</span>
+        </div>
+        <!-- Mobile hamburger -->
+        <button class="mobile-menu-btn nav-icon-btn nav-color-top" id="mobile-menu-btn" onclick="openMobileMenu()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div class="navbar-center">
+        <span class="nav-logo nav-color-top" id="nav-logo" onclick="navigateTo('home')" style="cursor:pointer">AHU</span>
+      </div>
+
+      <div class="navbar-right">
+        <button class="nav-icon-btn nav-color-top" id="nav-search-btn" onclick="openSearch()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+        <button class="nav-icon-btn nav-color-top" id="nav-user-btn" onclick="handleUserNav()">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="label" id="nav-user-label">Khách hàng</span>
+        </button>
+        <button class="nav-icon-btn nav-color-top" id="nav-cart-btn" onclick="navigateTo('cart')" style="position:relative">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span class="cart-badge" id="cart-badge" style="display:none">0</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu">
+    <div class="mobile-menu-close">
+      <button onclick="closeMobileMenu()" style="background:none;border:none;cursor:pointer">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="mobile-menu-links">
+      <span onclick="navigateTo('home');closeMobileMenu()">Trang chủ</span>
+      <span onclick="navigateTo('products');closeMobileMenu()">Cửa hàng</span>
+      <span onclick="navigateTo('contact');closeMobileMenu()">Liên hệ</span>
+      <span onclick="navigateTo('cart');closeMobileMenu()" id="mobile-cart-label">Giỏ hàng (0)</span>
+      <div class="divider"></div>
+      <span id="mobile-auth-link" onclick="handleMobileAuthNav()">Đăng nhập Hội viên</span>
+    </div>
+  </div>
+
+  <!-- Search overlay -->
+  <div id="search-overlay">
+    <button class="search-close-btn" onclick="closeSearch()">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="search-inner">
+      <div class="search-form">
+        <input type="text" id="search-input" class="search-input" placeholder="Tìm kiếm sản phẩm..." oninput="handleSearchInput(this.value)" />
+        <button type="button" class="search-submit" onclick="submitSearch()">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
+      </div>
+      <div class="search-results" id="search-results-wrap" style="display:none">
+        <p class="search-results-label">Kết quả gợi ý</p>
+        <div class="search-results-grid" id="search-results-grid"></div>
+        <button class="search-view-all" onclick="submitSearch()">Xem tất cả kết quả</button>
+      </div>
+      <div id="search-no-results" style="display:none;text-align:center;padding:80px 0">
+        <p style="color:#9ca3af;font-weight:300;font-style:italic">Không tìm thấy tác phẩm nào phù hợp.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN ===== -->
+  <main>
+
+    <!-- ========== PAGE: HOME ========== -->
+    <div id="page-home" style="display:none">
+      <section class="hero-section">
+        <img src="h4.jpg" alt="Luxury Fashion Hero" class="hero-bg" referrerpolicy="no-referrer" />
+        <div class="hero-overlay"></div>
+        <div class="hero-content">
+          <h1 class="hero-title">AHU</h1>
+          <p class="hero-subtitle">Nâng tầm diện mạo, khẳng định vị thế</p>
+          <div class="hero-cta">
+            <button class="luxury-button" onclick="navigateTo('products')">Khám phá bộ sưu tập</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="collections-section">
+        <div class="section-title-center">
+          <h2 class="section-title">Bộ sưu tập nổi bật</h2>
+          <div class="gold-divider"></div>
+        </div>
+        <div class="collections-grid">
+          <a class="collection-card" onclick="navigateTo('products','quần áo')">
+            <img src="h1.jpg" alt="Quần áo" referrerpolicy="no-referrer" />
+            <div class="collection-overlay"><h3 class="collection-name">Quần áo</h3></div>
+          </a>
+          <a class="collection-card" onclick="navigateTo('products','phụ kiện')">
+            <img src="h2.jpg" alt="Phụ kiện" referrerpolicy="no-referrer" />
+            <div class="collection-overlay"><h3 class="collection-name">Phụ kiện</h3></div>
+          </a>
+          <a class="collection-card" onclick="navigateTo('products','giày dép')">
+            <img src="h3.jpg" alt="Giày dép" referrerpolicy="no-referrer" />
+            <div class="collection-overlay"><h3 class="collection-name">Giày dép</h3></div>
+          </a>
+        </div>
+      </section>
+    </div>
+
+    <!-- ========== PAGE: AUTH ========== -->
+    <div id="page-auth" style="display:none">
+      <div class="auth-container">
+        <div class="auth-header">
+          <div class="auth-tabs">
+            <button class="auth-tab-btn active" id="tab-customer" onclick="switchAuthMode('customer')">Dành cho Khách hàng</button>
+            <button class="auth-tab-btn" id="tab-admin" onclick="switchAuthMode('admin')">Cổng Quản trị</button>
+          </div>
+          <h1 class="auth-title" id="auth-title">Đăng nhập Khách hàng</h1>
+          <p class="auth-subtitle" id="auth-subtitle">Nhập thông tin của bạn để truy cập tài khoản</p>
+        </div>
+
+        <!-- Customer form -->
+        <div class="auth-form active" id="auth-form-customer">
+          <div class="auth-notice" id="auth-notice-customer">
+            <div class="auth-notice-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="auth-notice-title" id="notice-title">Xác thực Hội viên</span>
+            </div>
+            <p class="auth-notice-sub" id="notice-sub">Truy cập vào không gian mua sắm riêng tư.</p>
+          </div>
+
+          <div id="register-name-field" style="display:none">
+            <div class="form-group">
+              <label class="form-label bold">Họ và tên</label>
+              <div class="form-icon">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="22" y1="11" x2="16" y2="11"/></svg>
+              </div>
+              <input type="text" id="reg-name" class="luxury-input with-icon" placeholder="Nhập họ và tên ..." />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tên tài khoản</label>
+            <div class="form-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <input type="text" id="auth-username" class="luxury-input with-icon" placeholder="Nhập tên tài khoản..."/>
+          </div>
+
+          <div class="form-group">
+  <label class="form-label">Mật khẩu</label>
+  <div class="input-container">
+    <div class="form-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+    </div>
+    <input type="password" id="auth-password" class="luxury-input with-icon" placeholder="Nhập mật khẩu..." />
+  </div>
+</div>
+
+          <p class="auth-error" id="customer-error" style="display:none"></p>
+
+          <button class="auth-submit" id="customer-submit-btn" onclick="handleCustomerAuth()">Xác nhận Đăng nhập</button>
+
+          <div class="auth-switch">
+            <span id="auth-switch-text">Chưa có tài khoản? </span>
+            <button class="auth-switch-btn" onclick="toggleAuthMode()">Đăng ký ngay</button>
+          </div>
+        </div>
+
+        <!-- Admin form -->
+        <div class="auth-form" id="auth-form-admin">
+          <div class="auth-notice gold-border">
+            <div class="auth-notice-header">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              <span class="auth-notice-title">Xác thực Quản trị viên</span>
+            </div>
+            <p class="auth-notice-sub">Hệ thống nội bộ - Vui lòng không chia sẻ tài khoản.</p>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Tên đăng nhập</label>
+            <div class="form-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            </div>
+            <input type="text" id="admin-username" class="luxury-input with-icon" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Mật mã truy cập</label>
+            <div class="form-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            </div>
+            <input type="password" id="admin-password" class="luxury-input with-icon" />
+          </div>
+
+          <p class="auth-error" id="admin-error" style="display:none"></p>
+
+          <button class="auth-submit" id="admin-submit-btn" onclick="handleAdminAuth()">Xác minh truy cập</button>
+
+          <button class="auth-back-btn" onclick="switchAuthMode('customer')">Quay lại đăng nhập Khách hàng</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: PRODUCTS ========== -->
+    <div id="page-products" style="display:none">
+      <div class="max-w-7xl" style="padding:0 16px">
+        <div class="products-header">
+          <div>
+            <h1 class="products-title" id="products-title">Bộ sưu tập</h1>
+            <div class="gold-divider" style="margin:0"></div>
+          </div>
+          <div class="category-filters" id="category-filters">
+            <button class="cat-filter-btn active" data-cat="all" onclick="filterByCategory('all',this)">Tất cả</button>
+            <button class="cat-filter-btn" data-cat="quần áo" onclick="filterByCategory('quần áo',this)">Quần áo</button>
+            <button class="cat-filter-btn" data-cat="phụ kiện" onclick="filterByCategory('phụ kiện',this)">Phụ kiện</button>
+            <button class="cat-filter-btn" data-cat="giày dép" onclick="filterByCategory('giày dép',this)">Giày dép</button>
+          </div>
+        </div>
+
+        <div id="products-loading" class="products-loading"><div class="spinner"></div></div>
+        <div id="products-grid-container" style="display:none"></div>
+        <div id="products-empty" class="products-empty" style="display:none">
+          <p>Không tìm thấy sản phẩm nào trong bộ sưu tập này.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: PRODUCT DETAIL ========== -->
+    <div id="page-product-detail" style="display:none">
+      <div class="max-w-7xl" style="padding:0 16px">
+        <button class="back-link" onclick="navigateTo('products')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+          Quay lại bộ sưu tập
+        </button>
+        <div class="product-detail-grid">
+          <div class="product-detail-img">
+            <img id="pd-image" src="" alt="" />
+          </div>
+          <div class="product-detail-info">
+            <div>
+              <p class="product-detail-cat" id="pd-category"></p>
+              <h1 class="product-detail-name" id="pd-name"></h1>
+              <p class="product-detail-price" id="pd-price"></p>
+            </div>
+            <div class="product-detail-divider"></div>
+            <p class="product-detail-desc" id="pd-desc"></p>
+            <div style="display:flex;flex-direction:column;gap:24px;padding-top:32px">
+              <div style="display:flex;align-items:center;gap:32px">
+                <span style="font-size:12px;text-transform:uppercase;letter-spacing:0.1em;font-weight:600">Số lượng</span>
+                <div class="cart-qty-control">
+                  <button class="cart-qty-btn" onclick="pdQtyChange(-1)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <span class="cart-qty-val" id="pd-qty">1</span>
+                  <button class="cart-qty-btn" onclick="pdQtyChange(1)">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                </div>
+              </div>
+              <button class="luxury-button" onclick="addPdToCart()" style="display:flex;align-items:center;justify-content:center;gap:12px">
+                Thêm vào giỏ hàng
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              </button>
+            </div>
+            <div class="product-detail-features">
+              <div><span>Chất liệu</span><span>100% nguyên liệu cao cấp</span></div>
+              <div><span>Nguồn gốc</span><span>Thủ công tại Ý</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: CART ========== -->
+    <div id="page-cart" style="display:none">
+      <!-- Empty cart -->
+      <div id="cart-empty-state" class="cart-empty" style="display:none">
+        <div class="max-w-7xl">
+          <h1>Giỏ hàng của bạn đang trống</h1>
+          <p>Khám phá các bộ sưu tập mới nhất và tìm điều gì đó đặc biệt.</p>
+          <button class="luxury-button" onclick="navigateTo('products')">Bắt đầu mua sắm</button>
+        </div>
+      </div>
+
+      <!-- Success state -->
+      <div id="cart-success-state" style="display:none">
+        <div class="cart-success">
+          <div class="success-icon">
+            <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+          </div>
+          <h1 class="success-title">Đặt hàng thành công</h1>
+          <p class="success-desc">
+            Cảm ơn bạn đã tin chọn AHU. Mã đơn hàng của bạn là <span class="success-order-id" id="success-order-id">#000000</span>.<br/>
+            Chúng tôi sẽ liên hệ sớm nhất để xác nhận đơn hàng.
+          </p>
+          <div class="success-actions">
+            <button class="luxury-button" onclick="navigateTo('products')">Tiếp tục mua sắm</button>
+            <button class="success-secondary-btn" onclick="navigateTo('home')">Quay về trang chủ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart content -->
+      <div id="cart-main-state" style="display:none">
+        <div class="max-w-7xl" style="padding:0 16px">
+          <div class="cart-header">
+            <h1 class="cart-title" id="cart-page-title">Giỏ hàng của bạn</h1>
+            <div class="cart-steps">
+              <span class="step active" id="step-cart">01. Giỏ hàng</span>
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+              <span class="step" id="step-checkout">02. Thông tin giao hàng</span>
+            </div>
+          </div>
+
+          <div class="cart-layout">
+            <div class="lg-col-2">
+              <!-- Cart items view -->
+              <div id="cart-items-view">
+                <div class="cart-items" id="cart-items-list"></div>
+              </div>
+
+              <!-- Checkout form view -->
+              <div id="checkout-form-view" style="display:none">
+                <button class="checkout-back-btn" onclick="showCartItems()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+                  Quay lại giỏ hàng
+                </button>
+                <div class="checkout-section-header">
+                  <div class="checkout-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  </div>
+                  <h3 class="checkout-section-title">Thông tin khách hàng</h3>
+                </div>
+                <div class="checkout-grid">
+                  <div class="checkout-input-group">
+                    <label class="checkout-input-label">Họ và tên</label>
+                    <div class="checkout-input-wrap">
+                      <span class="checkout-input-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                      </span>
+                      <input type="text" id="co-name" class="checkout-input" placeholder="VD: Nguyễn Văn A" />
+                    </div>
+                  </div>
+                  <div class="checkout-input-group">
+                    <label class="checkout-input-label">Số điện thoại</label>
+                    <div class="checkout-input-wrap">
+                      <span class="checkout-input-icon">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                      </span>
+                      <input type="tel" id="co-phone" class="checkout-input" placeholder="VD: 09xx xxx xxx" />
+                    </div>
+                  </div>
+                </div>
+                <div class="checkout-input-group" style="margin-bottom:24px">
+                  <label class="checkout-input-label">Địa chỉ nhận hàng</label>
+                  <div class="checkout-input-wrap">
+                    <span class="checkout-input-icon">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                    </span>
+                    <input type="text" id="co-address" class="checkout-input" placeholder="Số nhà, tên đường, phường/xã, quận/huyện..." />
+                  </div>
+                </div>
+                <div class="checkout-shipping-info">
+                  <span class="checkout-shipping-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  </span>
+                  <div>
+                    <p class="checkout-shipping-title">Thông tin vận chuyển</p>
+                    <p class="checkout-shipping-desc">Đơn hàng sẽ được đóng gói thủ công và giao trong vòng 2-3 ngày làm việc.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Summary sidebar -->
+            <div class="cart-summary">
+              <h2 class="cart-summary-title">Đơn hàng của bạn</h2>
+              <div class="cart-summary-lines" id="cart-summary-lines"></div>
+              <div class="cart-summary-divider"></div>
+              <div class="cart-summary-lines">
+                <div class="cart-summary-line"><span>Tạm tính</span><span id="summary-subtotal"></span></div>
+                <div class="cart-summary-line"><span>Vận chuyển</span><span class="free-ship">MIỄN PHÍ</span></div>
+                <div class="cart-summary-line total"><span style="font-size:12px;align-self:center">Tổng cộng</span><span id="summary-total"></span></div>
+              </div>
+              <button class="cart-checkout-btn" id="cart-main-action-btn" onclick="handleCartAction()">
+                <span id="cart-action-text">XÁC NHẬN ĐƠN HÀNG</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              </button>
+              <div class="cart-icons-row">
+                <div class="cart-icon-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  <span>Security</span>
+                </div>
+                <div class="cart-icon-divider"></div>
+                <div class="cart-icon-item">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
+                  <span>Express</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: PROFILE ========== -->
+    <div id="page-profile" style="display:none">
+      <div class="max-w-7xl" style="padding:0 16px">
+        <div class="profile-layout">
+          <div class="profile-sidebar">
+            <div>
+              <div class="profile-avatar">
+                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                <div class="profile-avatar-shield">
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </div>
+              </div>
+              <h1 class="profile-name" id="profile-name-display">Đang tải...</h1>
+              <p class="profile-member-id" id="profile-member-id">Member ID: #------</p>
+            </div>
+            <nav class="profile-nav">
+              <button class="profile-nav-item active" onclick="navigateTo('profile')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Thông tin cá nhân
+              </button>
+              <button class="profile-nav-item" onclick="navigateTo('order-history')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                Lịch sử giao dịch
+              </button>
+              <button class="profile-nav-item highlight" id="admin-nav-btn" onclick="navigateTo('admin')" style="display:none">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41"/><path d="M4.93 4.93l1.41 1.41"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M4.93 19.07l1.41-1.41"/><path d="M19.07 19.07l-1.41-1.41"/></svg>
+                Hệ thống quản trị
+              </button>
+              <div style="padding-top:24px">
+                <button class="profile-nav-item danger" onclick="handleLogout()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                  Đăng xuất tài khoản
+                </button>
+              </div>
+            </nav>
+          </div>
+
+          <div class="profile-main">
+            <section>
+              <div class="section-header">
+                <h2>Thông tin định danh</h2>
+                <div class="line"></div>
+              </div>
+              <div class="profile-info-grid">
+                <div class="profile-item">
+                  <div class="pi-icon-row">
+                    <div class="pi-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg></div>
+                    <p class="pi-label">Họ và tên</p>
+                  </div>
+                  <p class="pi-value" id="pi-name">—</p>
+                </div>
+                <div class="profile-item">
+                  <div class="pi-icon-row">
+                    <div class="pi-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div>
+                    <p class="pi-label">Địa chỉ Email</p>
+                  </div>
+                  <p class="pi-value" id="pi-email">—</p>
+                </div>
+                <div class="profile-item">
+                  <div class="pi-icon-row">
+                    <div class="pi-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg></div>
+                    <p class="pi-label">Số điện thoại</p>
+                  </div>
+                  <p class="pi-value" id="pi-phone">Chưa cập nhật</p>
+                </div>
+                <div class="profile-item">
+                  <div class="pi-icon-row">
+                    <div class="pi-icon-circle"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg></div>
+                    <p class="pi-label">Địa chỉ mặc định</p>
+                  </div>
+                  <p class="pi-value" id="pi-address">Chưa thiết lập</p>
+                </div>
+              </div>
+            </section>
+
+            <section>
+              <div class="orders-section-header">
+                <div class="orders-header-left">
+                  <h2 style="font-size:12px;text-transform:uppercase;letter-spacing:0.5em;font-weight:700;color:#d1d5db;white-space:nowrap">Đơn hàng của bạn</h2>
+                  <div class="line"></div>
+                </div>
+                <button class="orders-see-all" onclick="navigateTo('order-history')">
+                  Xem tất cả
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
+              </div>
+              <div id="profile-orders-container">
+                <div style="text-align:center;padding:96px 0"><div class="spinner" style="margin:0 auto"></div></div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: ORDER HISTORY ========== -->
+    <div id="page-order-history" style="display:none">
+      <div class="max-w-6xl" style="padding:0 16px">
+        <div class="oh-header">
+          <button class="oh-back-link" onclick="navigateTo('profile')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            Quay lại không gian cá nhân
+          </button>
+          <div style="display:flex;flex-direction:column;gap:16px;margin-bottom:32px">
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:32px">
+              <div>
+                <h1 class="oh-title">Lịch sử giao dịch</h1>
+                <div class="oh-subtitle">
+                  <div class="oh-subtitle-line"></div>
+                  <p class="oh-subtitle-text">Archive &amp; Style Legacy</p>
+                </div>
+              </div>
+              <div class="oh-filter-row" id="oh-filter-row">
+                <button class="oh-filter-btn active" data-filter="all" onclick="ohFilter('all',this)">Tất cả</button>
+                <button class="oh-filter-btn" data-filter="processing" onclick="ohFilter('processing',this)">Đang thực thi</button>
+                <button class="oh-filter-btn" data-filter="shipped" onclick="ohFilter('shipped',this)">Đang luân chuyển</button>
+                <button class="oh-filter-btn" data-filter="delivered" onclick="ohFilter('delivered',this)">Đã hoàn tất</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr;gap:32px;margin-bottom:64px" class="oh-search-stats-row">
+          <div style="position:relative">
+            <span class="oh-search-icon">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            </span>
+            <input type="text" id="oh-search" class="oh-search" placeholder="Tìm kiếm mã giao dịch hoặc tên tác phẩm..." oninput="ohSearch(this.value)" />
+          </div>
+          <div class="oh-stats">
+            <div class="oh-stat-box dark">
+              <span class="oh-stat-label">Tổng Volume</span>
+              <span class="oh-stat-value" id="oh-total-count">0</span>
+            </div>
+            <div class="oh-stat-box light">
+              <span class="oh-stat-label">Giá trị tích lũy</span>
+              <span class="oh-stat-value" id="oh-total-value">0 VND</span>
+            </div>
+          </div>
+        </div>
+
+        <div id="oh-orders-list"></div>
+        <div id="oh-empty" class="oh-empty" style="display:none">
+          <div class="oh-empty-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#e5e7eb" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          </div>
+          <h3 class="oh-empty-title">Lịch sử trống</h3>
+          <p class="oh-empty-desc" id="oh-empty-desc">Bạn chưa có bất kỳ giao dịch nào được lưu lại trong hệ thống.</p>
+          <button class="luxury-button" onclick="ohFilter('all',document.querySelector('.oh-filter-btn'))">Quay lại lịch sử giao dịch</button>
+        </div>
+      </div>
+
+      <!-- Order Detail Modal -->
+      <div id="order-detail-modal">
+        <div class="modal-backdrop" onclick="closeOrderDetailModal()"></div>
+        <div class="odm-box">
+          <div class="odm-header">
+            <div>
+              <h3 class="odm-title">Chi tiết Giao dịch</h3>
+              <div style="display:flex;align-items:center;gap:12px">
+                <span class="odm-id" id="odm-id"></span>
+                <span id="odm-status-badge"></span>
+              </div>
+            </div>
+            <button class="odm-close" onclick="closeOrderDetailModal()">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d1d5db" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            </button>
+          </div>
+          <div class="odm-body" id="odm-body"></div>
+          <div class="odm-footer">
+            <button class="odm-repurchase-btn" onclick="odmRePurchase()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+              Mua lại toàn bộ
+            </button>
+            <button class="odm-print-btn" onclick="window.print()">
+              In vận đơn điện tử
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="7 17 3 17 3 10 21 10 21 17 17 17"/><polyline points="17 21 7 21 7 17"/><polyline points="17 3 7 3 7 10"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: CONTACT ========== -->
+    <div id="page-contact" style="display:none">
+      <div class="contact-container">
+        <div class="contact-header">
+          <h1 class="contact-title">Liên Hệ Với Chúng Tôi</h1>
+          <p class="contact-subtitle">Chúng tôi luôn sẵn sàng lắng nghe ý kiến và hỗ trợ bạn</p>
+          <div class="gold-divider" style="margin:0"></div>
+        </div>
+
+        <div class="contact-content">
+          <div class="contact-info-section">
+            <div class="contact-info-box">
+              <div class="contact-info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              </div>
+              <div class="contact-info-text">
+                <h3>Địa chỉ</h3>
+                <p>123 Đường Cao Cấp, Quận 1, TP. Hồ Chí Minh</p>
+              </div>
+            </div>
+
+            <div class="contact-info-box">
+              <div class="contact-info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+              </div>
+              <div class="contact-info-text">
+                <h3>Điện thoại</h3>
+                <p>+84 (28) 1234 5678</p>
+              </div>
+            </div>
+
+            <div class="contact-info-box">
+              <div class="contact-info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 6L12 13 2 6"/></svg>
+              </div>
+              <div class="contact-info-text">
+                <h3>Email</h3>
+                <p>contact@ahustore.com</p>
+              </div>
+            </div>
+
+            <div class="contact-info-box">
+              <div class="contact-info-icon">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              </div>
+              <div class="contact-info-text">
+                <h3>Giờ mở cửa</h3>
+                <p>Thứ 2 - Chủ nhật: 10:00 - 21:00</p>
+              </div>
+            </div>
+          </div>
+
+          <form class="contact-form" id="contact-form" onsubmit="handleContactSubmit(event)">
+            <div class="form-group">
+              <label class="form-label">Họ và tên *</label>
+              <input type="text" class="luxury-input" id="contact-name" placeholder="Nhập họ và tên của bạn" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Email *</label>
+              <input type="email" class="luxury-input" id="contact-email" placeholder="example@gmail.com" required />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Số điện thoại</label>
+              <input type="tel" class="luxury-input" id="contact-phone" placeholder="+84 9 xxxx xxxx" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Chủ đề *</label>
+              <select class="luxury-select" id="contact-subject" required>
+                <option value="">-- Chọn chủ đề --</option>
+                <option value="sale">Câu hỏi về sản phẩm</option>
+                <option value="order">Câu hỏi về đơn hàng</option>
+                <option value="return">Yêu cầu đổi trả</option>
+                <option value="partnership">Hợp tác kinh doanh</option>
+                <option value="feedback">Góp ý và phản hồi</option>
+                <option value="other">Khác</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Nội dung *</label>
+              <textarea class="luxury-input" id="contact-message" placeholder="Vui lòng chia sẻ chi tiết về yêu cầu của bạn..." rows="6" required></textarea>
+            </div>
+
+            <div class="form-submit">
+              <button type="submit" class="luxury-button" style="width:100%;padding:16px;font-size:11px;font-weight:700;letter-spacing:0.2em">GỬI THÔNG TIN</button>
+              <p class="form-note">Chúng tôi sẽ phản hồi trong vòng 24 giờ</p>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========== PAGE: ADMIN DASHBOARD ========== -->
+    <div id="page-admin" style="display:none">
+      <div class="admin-layout">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+          <div class="admin-sidebar-header">
+            <h2 class="admin-sidebar-title">Hệ thống QTV</h2>
+            <p class="admin-sidebar-user">Quản trị viên: <span id="admin-user-display">hauvo9898</span></p>
+          </div>
+          <nav class="admin-nav">
+            <button class="admin-nav-btn active" data-tab="overview" onclick="switchAdminTab('overview',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+              Tổng quan
+            </button>
+            <button class="admin-nav-btn" data-tab="products" onclick="switchAdminTab('products',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Sản phẩm
+            </button>
+            <button class="admin-nav-btn" data-tab="orders" onclick="switchAdminTab('orders',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+              Đơn hàng
+              <span class="admin-nav-badge" id="pending-orders-badge" style="display:none">0</span>
+            </button>
+            <button class="admin-nav-btn" data-tab="users" onclick="switchAdminTab('users',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+              Người dùng
+            </button>
+            <button class="admin-nav-btn" data-tab="reports" onclick="switchAdminTab('reports',this)">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+              Báo cáo doanh thu
+            </button>
+          </nav>
+          <div class="admin-sidebar-footer">
+            <button class="admin-config-btn" onclick="navigateTo('profile')">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93l-1.41 1.41M4.93 4.93l1.41 1.41M12 2v2M12 20v2M2 12h2M20 12h2M4.93 19.07l1.41-1.41M19.07 19.07l-1.41-1.41"/></svg>
+              Cấu hình hệ thống
+            </button>
+          </div>
+        </aside>
+
+        <!-- Main content -->
+        <main class="admin-main">
+
+          <!-- OVERVIEW TAB -->
+          <div class="admin-tab active" id="admin-tab-overview">
+            <div class="admin-time-filter">
+              <div class="filter-btns">
+                <span class="time-filter-label">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+                  Lọc theo:
+                </span>
+                <button class="time-filter-btn active" data-tf="all" onclick="setTimeFilter('all',this)">Tất cả</button>
+                <button class="time-filter-btn" data-tf="day" onclick="setTimeFilter('day',this)">Hôm nay</button>
+                <button class="time-filter-btn" data-tf="week" onclick="setTimeFilter('week',this)">Tuần này</button>
+                <button class="time-filter-btn" data-tf="month" onclick="setTimeFilter('month',this)">Tháng này</button>
+              </div>
+              <div class="updated-text">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span id="admin-update-time"></span>
+              </div>
+            </div>
+
+            <div class="admin-stats-grid" id="admin-stats-grid"></div>
+
+            <div class="admin-section-card" style="margin-bottom:32px">
+              <div class="admin-section-header">
+                <div>
+                  <p class="admin-section-title">Đơn hàng mới nhất</p>
+                  <p class="admin-section-sub">Các giao dịch gần đây nhất cần xử lý</p>
+                </div>
+                <button class="admin-see-all" onclick="switchAdminTab('orders',document.querySelector('[data-tab=orders]'))">
+                  Xem tất cả
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+                </button>
+              </div>
+              <div style="overflow-x:auto">
+                <table class="admin-table" id="overview-orders-table">
+                  <thead><tr>
+                    <th>Mã đơn</th><th>Khách hàng</th><th>Giá trị</th><th>Trạng thái</th><th>Thời gian</th><th style="text-align:right">Thao tác</th>
+                  </tr></thead>
+                  <tbody id="overview-orders-body"></tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr;gap:32px">
+              <div style="display:grid;grid-template-columns:1fr;gap:32px">
+                <div class="admin-section-card">
+                  <div class="admin-section-header">
+                    <p class="admin-section-title">Biểu đồ tăng trưởng doanh số</p>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                  </div>
+                  <div class="sales-trend-bars" id="sales-trend-chart"></div>
+                </div>
+              </div>
+              <div class="admin-section-card">
+                <p class="admin-section-title" style="margin-bottom:32px">Sản phẩm Bán chạy</p>
+                <div class="top-products-list" id="top-products-list"></div>
+                <div>
+                  <div class="low-stock-title">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    Cảnh báo tồn kho thấp
+                  </div>
+                  <div id="low-stock-list"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PRODUCTS TAB -->
+          <div class="admin-tab" id="admin-tab-products">
+            <div class="admin-tab-header">
+              <div class="admin-search-wrap">
+                <span class="admin-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input type="text" class="admin-search" placeholder="Tìm kiếm sản phẩm..." oninput="adminSearchProducts(this.value)" />
+              </div>
+              <button class="admin-add-btn" onclick="openProductModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm sản phẩm
+              </button>
+            </div>
+            <div class="admin-table-wrap">
+              <div style="overflow-x:auto">
+                <table class="admin-table">
+                  <thead><tr>
+                    <th>Sản phẩm</th><th>Giá bán</th><th>Khuyến mãi</th><th>Tồn kho</th><th>Trạng thái</th><th style="text-align:right">Biên tập</th>
+                  </tr></thead>
+                  <tbody id="admin-products-body"></tbody>
+                </table>
+                <div id="admin-products-empty" style="display:none;padding:80px;text-align:center;color:#9ca3af;font-style:italic">Không tìm thấy sản phẩm nào.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ORDERS TAB -->
+          <div class="admin-tab" id="admin-tab-orders">
+            <div class="admin-tab-header">
+              <div class="admin-search-wrap">
+                <span class="admin-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input type="text" class="admin-search" placeholder="Tìm theo mã đơn, tên khách hoặc SĐT..." oninput="adminSearchOrders(this.value)" />
+              </div>
+            </div>
+            <div class="admin-table-wrap">
+              <div style="overflow-x:auto">
+                <table class="admin-table">
+                  <thead><tr>
+                    <th>Vận đơn</th><th>Khách hàng</th><th>Giá trị</th><th>Trạng thái</th><th>Ngày đặt</th><th style="text-align:right">Chi tiết</th>
+                  </tr></thead>
+                  <tbody id="admin-orders-body"></tbody>
+                </table>
+                <div id="admin-orders-empty" style="display:none;padding:80px;text-align:center;color:#9ca3af;font-style:italic">Không tìm thấy đơn hàng nào.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- USERS TAB -->
+          <div class="admin-tab" id="admin-tab-users">
+            <div class="admin-tab-header">
+              <div class="admin-search-wrap">
+                <span class="admin-search-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+                <input type="text" class="admin-search" placeholder="Tìm kiếm hội viên..." oninput="adminSearchUsers(this.value)" />
+              </div>
+              <button class="admin-add-btn" onclick="openUserModal()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                Thêm người dùng
+              </button>
+            </div>
+            <div class="admin-table-wrap">
+              <div style="overflow-x:auto">
+                <table class="admin-table">
+                  <thead style="background:#FAF9F6">
+                    <tr>
+                      <th style="color:#D4AF37">ID</th>
+                      <th style="color:#D4AF37">Tên người dùng</th>
+                      <th style="color:#D4AF37">Email / Tài khoản</th>
+                      <th style="color:#D4AF37">Vai trò</th>
+                      <th style="text-align:right;color:#D4AF37">Hành động</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-users-body"></tbody>
+                </table>
+                <div id="admin-users-empty" style="display:none;padding:80px;text-align:center;color:#9ca3af;font-style:italic">Không tìm thấy người dùng nào.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- REPORTS TAB -->
+          <div class="admin-tab" id="admin-tab-reports">
+            <div class="admin-section-card">
+              <div class="reports-header">
+                <p class="admin-section-title">Phân tích Chi tiết Doanh thu</p>
+                <div style="padding:8px 16px;background:#f9fafb;border:1px solid #f3f4f6;font-size:10px;text-transform:uppercase;font-weight:700;letter-spacing:0.1em">Toàn bộ thời gian</div>
+              </div>
+              <div class="reports-grid">
+                <div>
+                  <div class="reports-total-box" style="margin-bottom:24px">
+                    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                    <div>
+                      <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#9ca3af">Tổng doanh thu hệ thống</p>
+                      <h3 style="font-size:1.875rem;font-family:var(--font-serif)" id="report-total-revenue">0 VND</h3>
+                    </div>
+                  </div>
+                  <div class="report-stat-box" style="margin-bottom:24px">
+                    <div>
+                      <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#9ca3af">Sản phẩm đã bán</p>
+                      <h3 style="font-size:1.5rem;font-family:var(--font-serif)" id="report-total-sales">0 kiện hàng</h3>
+                    </div>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+                  </div>
+                  <div class="report-stat-box">
+                    <div>
+                      <p style="font-size:10px;text-transform:uppercase;letter-spacing:0.1em;color:#9ca3af">Lượt khách hàng</p>
+                      <h3 style="font-size:1.5rem;font-family:var(--font-serif)" id="report-total-users">0 người dùng</h3>
+                    </div>
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  </div>
+                </div>
+                <div class="chart-placeholder">
+                  <p>Biểu đồ doanh thu lũy kế</p>
+                  <div class="bar-chart-simple" id="report-bar-chart"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </main>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer>
+    <div class="footer-inner">
+      <div>
+        <div class="footer-brand">AHU</div>
+        <p class="footer-desc">Chế tác sự sang trọng vượt thời gian cho những người sành sỏi hiện đại. Các bộ sưu tập của chúng tôi hiện thân cho đỉnh cao của thời trang xa xỉ.</p>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Cửa hàng</h4>
+        <ul class="footer-links">
+          <li><a onclick="navigateTo('products','quần áo')">Quần áo</a></li>
+          <li><a onclick="navigateTo('products','phụ kiện')">Phụ kiện</a></li>
+          <li><a onclick="navigateTo('products','giày dép')">Giày dép</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Hỗ trợ</h4>
+        <ul class="footer-links">
+          <li><a href="#">Giao hàng &amp; Đổi trả</a></li>
+          <li><a href="#">Chính sách bảo mật</a></li>
+          <li><a href="#">Điều khoản dịch vụ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="footer-col-title">Bản tin</h4>
+        <p class="footer-newsletter-desc">Đăng ký để nhận cập nhật về các bộ sưu tập mới.</p>
+        <div class="footer-newsletter-form">
+          <input type="email" class="footer-newsletter-input" placeholder="Địa chỉ Email" />
+          <button class="footer-newsletter-btn">Tham gia</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div id="footer-year"></div>
+      <span class="footer-admin-link" onclick="navigateTo('auth')">Cổng quản trị hệ thống</span>
+    </div>
+  </footer>
+
+</div><!-- #app -->
+
+<!-- ===== MODALS ===== -->
+
+<!-- Quick View Modal -->
+<div id="quick-view-modal">
+  <div class="modal-backdrop" onclick="closeQuickView()"></div>
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeQuickView()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="modal-img"><img id="qv-img" src="" alt="" referrerpolicy="no-referrer" /></div>
+    <div class="modal-details">
+      <p class="modal-cat-label" id="qv-cat"></p>
+      <h2 class="modal-product-name" id="qv-name"></h2>
+      <p class="modal-price" id="qv-price"></p>
+      <div class="modal-divider"></div>
+      <p class="modal-desc" id="qv-desc"></p>
+      <div id="qv-sizes-wrap" style="display:none">
+        <p class="modal-section-label">Kích cỡ</p>
+        <div class="size-btns" id="qv-sizes"></div>
+      </div>
+      <div id="qv-colors-wrap" style="display:none">
+        <p class="modal-section-label">Màu sắc</p>
+        <div class="color-btns" id="qv-colors"></div>
+      </div>
+      <div class="qty-row">
+        <span class="qty-label">Số lượng</span>
+        <div class="qty-control">
+          <button class="qty-btn" onclick="qvQtyChange(-1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+          <span class="qty-value" id="qv-qty">1</span>
+          <button class="qty-btn" onclick="qvQtyChange(1)"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button>
+        </div>
+      </div>
+      <div class="modal-add-row">
+        <button class="modal-add-btn" onclick="qvAddToCart()">
+          <span>Thêm vào giỏ</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </button>
+        <button class="modal-detail-link" onclick="viewProductDetail(currentQvProduct&&currentQvProduct.id)">Chi tiết</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Product Modal -->
+<div class="admin-modal-overlay" id="admin-product-modal" style="display:none">
+  <div class="admin-modal-box" style="max-width:42rem">
+    <button class="admin-modal-close" onclick="closeProductModal()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div class="admin-modal-title">
+      <h2 id="product-modal-title">Thêm sản phẩm mới</h2>
+      <div class="gold-bar"></div>
+    </div>
+    <div class="admin-form-grid two-col">
+      <div class="admin-form-field full">
+        <label class="admin-field-label">Danh xưng sản phẩm</label>
+        <input type="text" id="pm-name" class="luxury-input" placeholder="Tên sản phẩm..." />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Giá hiện tại (VND)</label>
+        <input type="text" id="pm-price" class="luxury-input" placeholder="Vd: 5.000.000" oninput="formatPriceInput(this)" />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Giá gốc (VND)</label>
+        <input type="text" id="pm-original-price" class="luxury-input" placeholder="Vd: 6.000.000" oninput="formatPriceInput(this)" />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Giảm giá (%)</label>
+        <input type="number" id="pm-discount" class="luxury-input" placeholder="Vd: 20" />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Tồn kho</label>
+        <input type="number" id="pm-stock" class="luxury-input" />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Danh mục sản phẩm</label>
+        <select id="pm-category" class="luxury-select">
+          <option value="">Chọn danh mục...</option>
+          <option value="quần áo">Quần áo</option>
+          <option value="phụ kiện">Phụ kiện</option>
+          <option value="giày dép">Giày dép</option>
+          <option value="CUSTOM">—— Tự nhập danh mục ——</option>
+        </select>
+        <input type="text" id="pm-category-custom" class="luxury-input" placeholder="Nhập tên danh mục mới..." style="display:none;margin-top:12px" />
+      </div>
+      <div class="admin-form-field">
+        <label class="admin-field-label">Trạng thái</label>
+        <select id="pm-status" class="luxury-select">
+          <option value="active">Đang bán</option>
+          <option value="inactive">Đang ẩn</option>
+        </select>
+      </div>
+      <div class="admin-form-field full">
+        <label class="admin-field-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+          Biến thể Kích thước
+        </label>
+
+        <!-- Size type tabs -->
+        <div class="size-type-tabs" id="size-type-tabs">
+          <button type="button" class="size-type-tab active" data-type="clothing" onclick="switchSizeType('clothing',this)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.38 3.46L16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.57a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.57a2 2 0 0 0-1.34-2.23z"/></svg>
+            Quần áo
+          </button>
+          <button type="button" class="size-type-tab" data-type="shoes" onclick="switchSizeType('shoes',this)">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 18l4-4h12l4 4"/><path d="M6 14V9a6 6 0 0 1 12 0v5"/></svg>
+            Giày dép (số)
+          </button>
+        </div>
+
+        <!-- Clothing sizes -->
+        <div class="size-selector" id="pm-sizes-clothing">
+          <button type="button" class="size-sel-btn" data-size="XS" onclick="toggleSize('XS',this)">XS</button>
+          <button type="button" class="size-sel-btn" data-size="S" onclick="toggleSize('S',this)">S</button>
+          <button type="button" class="size-sel-btn" data-size="M" onclick="toggleSize('M',this)">M</button>
+          <button type="button" class="size-sel-btn" data-size="L" onclick="toggleSize('L',this)">L</button>
+          <button type="button" class="size-sel-btn" data-size="XL" onclick="toggleSize('XL',this)">XL</button>
+          <button type="button" class="size-sel-btn" data-size="XXL" onclick="toggleSize('XXL',this)">XXL</button>
+          <button type="button" class="size-sel-btn" data-size="3XL" onclick="toggleSize('3XL',this)">3XL</button>
+          <button type="button" class="size-sel-btn" data-size="Freesize" onclick="toggleSize('Freesize',this)">Freesize</button>
+        </div>
+
+        <!-- Shoe sizes (number) -->
+        <div class="size-selector" id="pm-sizes-shoes" style="display:none">
+          <button type="button" class="size-sel-btn" data-size="35" onclick="toggleSize('35',this)">35</button>
+          <button type="button" class="size-sel-btn" data-size="35.5" onclick="toggleSize('35.5',this)">35.5</button>
+          <button type="button" class="size-sel-btn" data-size="36" onclick="toggleSize('36',this)">36</button>
+          <button type="button" class="size-sel-btn" data-size="36.5" onclick="toggleSize('36.5',this)">36.5</button>
+          <button type="button" class="size-sel-btn" data-size="37" onclick="toggleSize('37',this)">37</button>
+          <button type="button" class="size-sel-btn" data-size="37.5" onclick="toggleSize('37.5',this)">37.5</button>
+          <button type="button" class="size-sel-btn" data-size="38" onclick="toggleSize('38',this)">38</button>
+          <button type="button" class="size-sel-btn" data-size="38.5" onclick="toggleSize('38.5',this)">38.5</button>
+          <button type="button" class="size-sel-btn" data-size="39" onclick="toggleSize('39',this)">39</button>
+          <button type="button" class="size-sel-btn" data-size="39.5" onclick="toggleSize('39.5',this)">39.5</button>
+          <button type="button" class="size-sel-btn" data-size="40" onclick="toggleSize('40',this)">40</button>
+          <button type="button" class="size-sel-btn" data-size="40.5" onclick="toggleSize('40.5',this)">40.5</button>
+          <button type="button" class="size-sel-btn" data-size="41" onclick="toggleSize('41',this)">41</button>
+          <button type="button" class="size-sel-btn" data-size="41.5" onclick="toggleSize('41.5',this)">41.5</button>
+          <button type="button" class="size-sel-btn" data-size="42" onclick="toggleSize('42',this)">42</button>
+          <button type="button" class="size-sel-btn" data-size="42.5" onclick="toggleSize('42.5',this)">42.5</button>
+          <button type="button" class="size-sel-btn" data-size="43" onclick="toggleSize('43',this)">43</button>
+          <button type="button" class="size-sel-btn" data-size="43.5" onclick="toggleSize('43.5',this)">43.5</button>
+          <button type="button" class="size-sel-btn" data-size="44" onclick="toggleSize('44',this)">44</button>
+          <button type="button" class="size-sel-btn" data-size="44.5" onclick="toggleSize('44.5',this)">44.5</button>
+          <button type="button" class="size-sel-btn" data-size="45" onclick="toggleSize('45',this)">45</button>
+          <button type="button" class="size-sel-btn" data-size="45.5" onclick="toggleSize('45.5',this)">45.5</button>
+          <button type="button" class="size-sel-btn" data-size="46" onclick="toggleSize('46',this)">46</button>
+        </div>
+
+        <!-- Selected sizes preview -->
+        <div class="size-selected-preview" id="size-selected-preview" style="display:none">
+          <span class="size-preview-label">Đã chọn:</span>
+          <div class="size-preview-tags" id="size-preview-tags"></div>
+          <button type="button" class="size-clear-btn" onclick="clearAllSizes()">Xóa tất cả</button>
+        </div>
+      </div>
+      <div class="admin-form-field full">
+        <label class="admin-field-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+          Biến thể Màu sắc
+        </label>
+        <div class="color-selector" id="pm-colors-selector"></div>
+      </div>
+      <div class="admin-form-field full">
+        <label class="admin-field-label">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          Hình ảnh Sản phẩm
+        </label>
+        <div class="img-type-selector">
+          <button type="button" class="img-type-btn active" id="img-type-url-btn" onclick="setImgType('url')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+            Dán liên kết URL
+          </button>
+          <button type="button" class="img-type-btn" id="img-type-file-btn" onclick="setImgType('file')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg>
+            Tải lên từ máy
+          </button>
+        </div>
+        <div id="img-url-input">
+          <input type="text" id="pm-image-url" class="luxury-input" placeholder="https://images.unsplash.com/..." oninput="updateImgPreview(this.value)" />
+        </div>
+        <div id="img-file-input" style="display:none">
+          <div class="img-upload-zone">
+            <input type="file" accept="image/*" onchange="handleImageUpload(this)" />
+            <div class="img-upload-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><polyline points="16 16 12 12 8 16"/><line x1="12" y1="12" x2="12" y2="21"/><path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/></svg></div>
+            <p class="img-upload-text">Chọn ảnh kiệt tác từ thiết bị</p>
+            <p class="img-upload-hint">PNG, JPG tối đa 1MB</p>
+          </div>
+        </div>
+        <div class="img-preview" id="img-preview-wrap" style="display:none">
+          <img id="img-preview-img" src="" alt="Preview" style="width:80px;height:96px;object-fit:cover" />
+          <div>
+            <p class="img-preview-label">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#22c55e" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+              Xem trước kiệt tác
+            </p>
+            <p class="img-preview-path" id="img-preview-path"></p>
+            <button type="button" class="img-preview-remove" onclick="clearProductImage()">Xóa ảnh &amp; chọn lại</button>
+          </div>
+        </div>
+      </div>
+      <div class="admin-form-field full">
+        <label class="admin-field-label">Mô tả chi tiết</label>
+        <textarea id="pm-desc" class="luxury-input" style="min-height:120px;resize:vertical"></textarea>
+      </div>
+      <div class="admin-form-submit">
+        <button class="luxury-button" style="width:100%;padding:16px;font-size:11px;font-weight:700;letter-spacing:0.2em" onclick="submitProductForm()" id="pm-submit-btn">THÊM SẢN PHẨM MỚI</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin User Modal -->
+<div class="admin-modal-overlay" id="admin-user-modal" style="display:none">
+  <div class="admin-modal-box admin-modal-box sm">
+    <button class="admin-modal-close" onclick="closeUserModal()">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+    </button>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:40px">
+      <h3 style="font-size:1.5rem;font-family:var(--font-serif);text-transform:uppercase;letter-spacing:0.1em" id="user-modal-title">Thêm Hội viên mới</h3>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:32px">
+      <div>
+        <label class="admin-field-label" style="color:#D4AF37">Họ và tên</label>
+        <input type="text" id="um-name" class="luxury-input" placeholder="Nhập tên..." />
+      </div>
+      <div>
+        <label class="admin-field-label" style="color:#D4AF37">Email</label>
+        <input type="email" id="um-email" class="luxury-input" placeholder="example@luxury.com" />
+      </div>
+      <div>
+        <label class="admin-field-label" style="color:#D4AF37">Tên tài khoản (@)</label>
+        <input type="text" id="um-username" class="luxury-input" placeholder="luxury_user" />
+      </div>
+      <div>
+        <label class="admin-field-label" style="color:#D4AF37">Vai trò hệ thống</label>
+        <select id="um-role" class="luxury-select">
+          <option value="user">Khách hàng</option>
+          <option value="admin">Quản trị viên</option>
+        </select>
+      </div>
+      <div>
+        <button class="luxury-button" style="width:100%;padding:16px;font-size:11px;font-weight:700;letter-spacing:0.1em" onclick="submitUserForm()" id="um-submit-btn">TẠO TÀI KHOẢN</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Order Detail Modal -->
+<div class="admin-modal-overlay" id="admin-order-modal" style="display:none">
+  <div class="admin-modal-box admin-order-modal" style="max-width:56rem;padding:0;display:flex;flex-direction:column;max-height:90vh">
+    <div class="aom-header">
+      <div>
+        <h3 style="font-size:1.25rem;font-family:var(--font-serif);display:flex;align-items:center;gap:12px">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span id="aom-title">CHI TIẾT VẬN ĐƠN</span>
+        </h3>
+        <p style="font-size:10px;color:#9ca3af;text-transform:uppercase;letter-spacing:0.1em;font-style:italic;margin-top:4px" id="aom-date"></p>
+      </div>
+      <button onclick="closeAdminOrderModal()" style="background:none;border:none;cursor:pointer;color:#9ca3af;transition:color 0.2s" onmouseover="this.style.color='#1A1A1A'" onmouseout="this.style.color='#9ca3af'">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div style="display:flex;flex:1;overflow:hidden;flex-direction:column" id="aom-body-wrap">
+      <div style="flex:1;overflow-y:auto;padding:40px;display:grid;grid-template-columns:1fr;gap:32px" id="aom-body"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Confirm Modal -->
+<div class="admin-modal-overlay" id="delete-confirm-modal" style="display:none">
+  <div class="admin-modal-box sm" style="max-width:24rem;text-align:center">
+    <div class="delete-confirm-icon">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+    </div>
+    <h3 style="font-size:1.25rem;font-family:var(--font-serif);margin-bottom:8px">Xác nhận xóa</h3>
+    <p style="color:#6b7280;font-size:12px;font-weight:300;line-height:1.6;margin-bottom:24px">Bạn có chắc chắn muốn xóa sản phẩm này? Hành động này không thể hoàn tác.</p>
+    <div class="delete-confirm-grid">
+      <button class="delete-cancel-btn" onclick="closeDeleteConfirm()">Hủy bỏ</button>
+      <button class="delete-confirm-btn" onclick="confirmDelete()">Đồng ý xóa</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div id="toast">
+  <span id="toast-icon"></span>
+  <span id="toast-msg"></span>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
