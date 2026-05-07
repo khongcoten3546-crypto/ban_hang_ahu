@@ -144,7 +144,7 @@ function saveUsers() {
 
 
 // ========== NAVIGATION ==========
-const PAGES = ['home','auth','products','product-detail','cart','profile','order-history','contact','admin'];
+const PAGES = ['home','auth','products','product-detail','cart','profile','order-history','admin','contact'];
 
 function navigateTo(page, param) {
   // Auth guard
@@ -179,8 +179,8 @@ function navigateTo(page, param) {
   else if (page === 'cart') initCartPage();
   else if (page === 'profile') initProfilePage();
   else if (page === 'order-history') initOrderHistoryPage();
-  else if (page === 'contact') initContactPage();
   else if (page === 'admin') initAdminPage();
+  else if (page === 'contact') initContactPage();
 
   window.scrollTo(0, 0);
 }
@@ -1233,66 +1233,6 @@ function rePurchaseOrder(orderId) {
   navigateTo('cart');
 }
 
-// ========== CONTACT PAGE ==========
-function initContactPage() {
-  // Reset form để trống
-  const form = document.getElementById('contact-form');
-  if (form) form.reset();
-}
-
-function handleContactSubmit(event) {
-  event.preventDefault();
-  
-  const name = document.getElementById('contact-name').value.trim();
-  const email = document.getElementById('contact-email').value.trim();
-  const phone = document.getElementById('contact-phone').value.trim();
-  const subject = document.getElementById('contact-subject').value;
-  const message = document.getElementById('contact-message').value.trim();
-  
-  // Validation
-  if (!name || !email || !subject || !message) {
-    showToast('Vui lòng điền đầy đủ thông tin bắt buộc', 'error');
-    return;
-  }
-  
-  // Email validation
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(email)) {
-    showToast('Vui lòng nhập địa chỉ email hợp lệ', 'error');
-    return;
-  }
-  
-  // Create contact message object
-  const contactMessage = {
-    id: genId(),
-    name: name,
-    email: email,
-    phone: phone || 'Không cung cấp',
-    subject: subject,
-    message: message,
-    createdAt: new Date().toISOString(),
-    status: 'unread'
-  };
-  
-  // Save to localStorage
-  let contacts = [];
-  try {
-    const saved = localStorage.getItem('ahu_contacts');
-    if (saved) contacts = JSON.parse(saved);
-  } catch (e) {
-    console.error('Error loading contacts', e);
-  }
-  
-  contacts.push(contactMessage);
-  localStorage.setItem('ahu_contacts', JSON.stringify(contacts));
-  
-  // Show success message
-  showToast('Cảm ơn bạn đã liên hệ! Chúng tôi sẽ phản hồi sớm nhất.', 'success');
-  
-  // Reset form để trống
-  document.getElementById('contact-form').reset();
-}
-
 // ========== ADMIN PAGE ==========
 function initAdminPage() {
   if (!State.isAdmin) { navigateTo('auth'); return; }
@@ -1303,6 +1243,7 @@ function initAdminPage() {
   document.getElementById('admin-update-time').textContent = 'Cập nhật mới nhất: ' + new Date().toLocaleTimeString();
 
   updatePendingBadge();
+  updateContactBadge();
   renderAdminTab('overview');
   renderColorSelector();
 }
@@ -1330,6 +1271,7 @@ function renderAdminTab(tab) {
   else if (tab === 'orders') renderAdminOrders();
   else if (tab === 'users') renderAdminUsers();
   else if (tab === 'reports') renderAdminReports();
+  else if (tab === 'contacts') renderAdminContacts();
 }
 
 // ===== ADMIN OVERVIEW =====
@@ -2123,3 +2065,453 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === 'ahu_managed_users') { const s = localStorage.getItem('ahu_managed_users'); if(s) State.users = JSON.parse(s); }
   });
 });
+
+// ========== CONTACT PAGE ==========
+
+let contactRating = 0;
+let contactTopic = 'gop-y';
+
+const TOPIC_LABELS = {
+  'gop-y':   'Góp ý',
+  'ho-tro':  'Hỗ trợ đơn hàng',
+  'hop-tac': 'Hợp tác',
+  'khac':    'Khác'
+};
+
+const RATING_LABELS = ['', 'Rất tệ', 'Không hài lòng', 'Bình thường', 'Hài lòng', 'Xuất sắc ★'];
+
+function initContactPage() {
+  // Reset form mỗi lần vào trang
+  resetContactForm();
+
+  // Pre-fill tên & email nếu đã đăng nhập
+  if (State.currentUser) {
+    const nameEl = document.getElementById('ct-name');
+    const emailEl = document.getElementById('ct-email');
+    if (nameEl && !nameEl.value) nameEl.value = State.currentUser.name || '';
+    if (emailEl && !emailEl.value) emailEl.value = State.currentUser.email || '';
+  }
+
+  // Hiện bảng admin nếu là admin
+  const adminSection = document.getElementById('contact-admin-section');
+  if (adminSection) {
+    adminSection.style.display = State.isAdmin ? 'block' : 'none';
+    if (State.isAdmin) renderContactSubmissions();
+  }
+
+  updateContactStats();
+}
+
+function selectTopic(topic, btn) {
+  contactTopic = topic;
+  document.querySelectorAll('.contact-topic-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  // Hiện/ẩn field mã đơn hàng
+  const orderField = document.getElementById('ct-order-field');
+  if (orderField) orderField.style.display = topic === 'ho-tro' ? 'block' : 'none';
+}
+
+function setRating(val) {
+  contactRating = val;
+  document.querySelectorAll('.rating-star').forEach(s => {
+    s.classList.toggle('active', parseInt(s.dataset.val) <= val);
+  });
+  const label = document.getElementById('rating-label');
+  if (label) label.textContent = RATING_LABELS[val] || '';
+}
+
+function updateCharCount(textarea) {
+  const count = document.getElementById('ct-char-count');
+  if (count) count.textContent = textarea.value.length;
+  if (textarea.value.length > 500) textarea.value = textarea.value.slice(0, 500);
+}
+
+function submitContact() {
+  const name    = (document.getElementById('ct-name')?.value || '').trim();
+  const email   = (document.getElementById('ct-email')?.value || '').trim();
+  const phone   = (document.getElementById('ct-phone')?.value || '').trim();
+  const message = (document.getElementById('ct-message')?.value || '').trim();
+  const orderId = (document.getElementById('ct-order-id')?.value || '').trim();
+  const errorEl = document.getElementById('contact-error');
+
+  // Validate
+  if (!name) { showContactError('Vui lòng nhập họ và tên.'); return; }
+  if (!email || !email.includes('@')) { showContactError('Vui lòng nhập email hợp lệ.'); return; }
+  if (!message) { showContactError('Vui lòng nhập nội dung tin nhắn.'); return; }
+  if (message.length < 10) { showContactError('Nội dung quá ngắn, vui lòng viết ít nhất 10 ký tự.'); return; }
+
+  if (errorEl) errorEl.style.display = 'none';
+
+  const btn = document.getElementById('ct-submit-btn');
+  const btnText = document.getElementById('ct-submit-text');
+  if (btn) { btn.disabled = true; }
+  if (btnText) btnText.textContent = 'Đang gửi...';
+
+  setTimeout(() => {
+    // Lưu vào localStorage
+    const submission = {
+      id: genId(),
+      name, email, phone,
+      topic: contactTopic,
+      topicLabel: TOPIC_LABELS[contactTopic] || contactTopic,
+      rating: contactRating,
+      message,
+      orderId: orderId || null,
+      userId: State.currentUser?.id || null,
+      createdAt: new Date().toISOString()
+    };
+
+    const saved = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+    saved.unshift(submission);
+    localStorage.setItem('ahu_contact_submissions', JSON.stringify(saved));
+
+    // Hiện success
+    const formBody = document.getElementById('contact-form-body');
+    const successEl = document.getElementById('contact-success');
+    const topicRow = document.getElementById('contact-topic-row');
+    if (formBody) formBody.style.display = 'none';
+    if (topicRow) topicRow.style.display = 'none';
+    if (successEl) successEl.style.display = 'block';
+
+    const refEl = document.getElementById('contact-success-ref');
+    if (refEl) refEl.textContent = 'Mã tham chiếu: #' + submission.id.toUpperCase().slice(0,8);
+
+    updateContactStats();
+    if (State.isAdmin) renderContactSubmissions();
+
+    if (btn) btn.disabled = false;
+    if (btnText) btnText.textContent = 'Gửi tin nhắn';
+  }, 600);
+}
+
+function showContactError(msg) {
+  const el = document.getElementById('contact-error');
+  if (el) { el.textContent = msg; el.style.display = 'block'; }
+}
+
+function resetContactForm() {
+  contactRating = 0;
+  contactTopic = 'gop-y';
+
+  // Reset inputs
+  ['ct-name','ct-email','ct-phone','ct-message','ct-order-id'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  // Reset rating
+  document.querySelectorAll('.rating-star').forEach(s => s.classList.remove('active'));
+  const rLabel = document.getElementById('rating-label');
+  if (rLabel) rLabel.textContent = 'Chưa đánh giá';
+
+  // Reset char count
+  const charCount = document.getElementById('ct-char-count');
+  if (charCount) charCount.textContent = '0';
+
+  // Reset topic tabs
+  document.querySelectorAll('.contact-topic-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.topic === 'gop-y');
+  });
+
+  // Ẩn order field
+  const orderField = document.getElementById('ct-order-field');
+  if (orderField) orderField.style.display = 'none';
+
+  // Ẩn error
+  const errorEl = document.getElementById('contact-error');
+  if (errorEl) errorEl.style.display = 'none';
+
+  // Hiện lại form, ẩn success
+  const formBody = document.getElementById('contact-form-body');
+  const successEl = document.getElementById('contact-success');
+  const topicRow = document.getElementById('contact-topic-row');
+  if (formBody) formBody.style.display = 'flex';
+  if (topicRow) topicRow.style.display = 'flex';
+  if (successEl) successEl.style.display = 'none';
+}
+
+function updateContactStats() {
+  const submissions = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+  const countEl = document.getElementById('contact-total-count');
+  const avgEl = document.getElementById('contact-avg-rating');
+  if (countEl) countEl.textContent = submissions.length;
+  if (avgEl) {
+    const rated = submissions.filter(s => s.rating > 0);
+    if (rated.length > 0) {
+      const avg = (rated.reduce((s, x) => s + x.rating, 0) / rated.length).toFixed(1);
+      avgEl.textContent = avg + ' ★';
+    } else {
+      avgEl.textContent = '—';
+    }
+  }
+}
+
+function renderContactSubmissions() {
+  const submissions = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+  const tbody = document.getElementById('contact-submissions-body');
+  const empty = document.getElementById('contact-submissions-empty');
+  if (!tbody) return;
+
+  if (submissions.length === 0) {
+    tbody.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  const topicClass = { 'gop-y':'topic-gop-y','ho-tro':'topic-ho-tro','hop-tac':'topic-hop-tac','khac':'topic-khac' };
+
+  tbody.innerHTML = submissions.map(s => {
+    const stars = s.rating > 0
+      ? '<span class="stars-display">' + '★'.repeat(s.rating) + '</span><span class="stars-empty">' + '★'.repeat(5 - s.rating) + '</span>'
+      : '<span style="color:#d1d5db;font-size:11px">—</span>';
+    const date = new Date(s.createdAt).toLocaleString('vi-VN', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' });
+    return `<tr>
+      <td style="font-size:11px;color:#9ca3af;white-space:nowrap">${escHtml(date)}</td>
+      <td><p style="font-weight:600;font-size:13px">${escHtml(s.name)}</p></td>
+      <td>
+        <p style="font-size:12px">${escHtml(s.email)}</p>
+        ${s.phone ? `<p style="font-size:10px;color:#9ca3af">${escHtml(s.phone)}</p>` : ''}
+        ${s.orderId ? `<p style="font-size:10px;color:var(--luxury-gold);font-family:monospace">${escHtml(s.orderId)}</p>` : ''}
+      </td>
+      <td><span class="topic-badge ${topicClass[s.topic]||'topic-khac'}">${escHtml(s.topicLabel)}</span></td>
+      <td>${stars}</td>
+      <td><div class="msg-cell" title="${escHtml(s.message)}">${escHtml(s.message)}</div></td>
+      <td style="text-align:right">
+        <button class="admin-action-btn del" onclick="deleteContactSubmission('${s.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+        </button>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+function deleteContactSubmission(id) {
+  const saved = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+  const updated = saved.filter(s => s.id !== id);
+  localStorage.setItem('ahu_contact_submissions', JSON.stringify(updated));
+  renderContactSubmissions();
+  updateContactStats();
+  showToast('Đã xóa tin nhắn', 'success');
+}
+
+function clearAllContacts() {
+  if (!confirm('Xóa tất cả tin nhắn? Hành động này không thể hoàn tác.')) return;
+  localStorage.removeItem('ahu_contact_submissions');
+  renderContactSubmissions();
+  updateContactStats();
+  showToast('Đã xóa tất cả tin nhắn', 'success');
+}
+
+// ========== ADMIN CONTACTS TAB ==========
+
+let acmFilterVal = 'all';
+let acmSearchVal = '';
+
+const TOPIC_ACCENT = {
+  'gop-y':   'accent-gop-y',
+  'ho-tro':  'accent-ho-tro',
+  'hop-tac': 'accent-hop-tac',
+  'khac':    'accent-khac'
+};
+const TOPIC_BADGE_CLASS = {
+  'gop-y':   'topic-gop-y',
+  'ho-tro':  'topic-ho-tro',
+  'hop-tac': 'topic-hop-tac',
+  'khac':    'topic-khac'
+};
+const RATING_TEXT = ['', 'Rất tệ', 'Không hài lòng', 'Bình thường', 'Hài lòng', 'Xuất sắc'];
+
+function updateContactBadge() {
+  const subs = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+  const badge = document.getElementById('contact-count-badge');
+  if (badge) {
+    badge.textContent = subs.length;
+    badge.style.display = subs.length > 0 ? 'inline' : 'none';
+  }
+}
+
+function acmFilter(filter, btn) {
+  acmFilterVal = filter;
+  document.querySelectorAll('.acm-filter-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderAdminContacts();
+}
+
+function acmSearch(val) {
+  acmSearchVal = val;
+  renderAdminContacts();
+}
+
+function renderAdminContacts() {
+  const all = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+
+  // --- Stats ---
+  const statsRow = document.getElementById('acm-stats-row');
+  if (statsRow) {
+    const total     = all.length;
+    const rated     = all.filter(s => s.rating > 0);
+    const avg       = rated.length ? (rated.reduce((s,x) => s+x.rating,0)/rated.length).toFixed(1) : '—';
+    const todayStr  = new Date().toLocaleDateString('vi-VN');
+    const todayCount = all.filter(s => new Date(s.createdAt).toLocaleDateString('vi-VN') === todayStr).length;
+    const topics    = {};
+    all.forEach(s => { topics[s.topicLabel] = (topics[s.topicLabel]||0)+1; });
+    const topTopic  = Object.entries(topics).sort((a,b)=>b[1]-a[1])[0];
+
+    statsRow.innerHTML = `
+      <div class="acm-stat-card">
+        <div class="acm-stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          Tổng tin nhắn
+        </div>
+        <div class="acm-stat-val">${total}</div>
+      </div>
+      <div class="acm-stat-card">
+        <div class="acm-stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          Đánh giá TB
+        </div>
+        <div class="acm-stat-val gold">${avg}${avg !== '—' ? ' ★' : ''}</div>
+      </div>
+      <div class="acm-stat-card">
+        <div class="acm-stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          Hôm nay
+        </div>
+        <div class="acm-stat-val">${todayCount}</div>
+      </div>
+      <div class="acm-stat-card">
+        <div class="acm-stat-label">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+          Chủ đề phổ biến
+        </div>
+        <div class="acm-stat-val" style="font-size:1rem">${topTopic ? escHtml(topTopic[0]) : '—'}</div>
+      </div>`;
+  }
+
+  // --- Filter + Search ---
+  const filtered = all.filter(s => {
+    const matchTopic  = acmFilterVal === 'all' || s.topic === acmFilterVal;
+    const q = acmSearchVal.toLowerCase();
+    const matchSearch = !q ||
+      s.name.toLowerCase().includes(q) ||
+      (s.email && s.email.toLowerCase().includes(q)) ||
+      (s.phone && s.phone.includes(q)) ||
+      s.message.toLowerCase().includes(q);
+    return matchTopic && matchSearch;
+  });
+
+  const grid  = document.getElementById('acm-cards-grid');
+  const empty = document.getElementById('acm-empty');
+  const emptySub = document.getElementById('acm-empty-sub');
+
+  if (!grid) return;
+
+  if (filtered.length === 0) {
+    grid.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    if (emptySub) emptySub.textContent = acmSearchVal
+      ? 'Không tìm thấy tin nhắn nào phù hợp.'
+      : 'Chưa có tin nhắn nào trong danh mục này.';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+
+  grid.innerHTML = filtered.map(s => {
+    const accent     = TOPIC_ACCENT[s.topic] || 'accent-khac';
+    const badgeCls   = TOPIC_BADGE_CLASS[s.topic] || 'topic-khac';
+    const initial    = s.name.charAt(0).toUpperCase();
+    const dateStr    = new Date(s.createdAt).toLocaleString('vi-VN', {
+      day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'
+    });
+
+    // Stars
+    const starsHtml = s.rating > 0
+      ? Array.from({length:5}, (_,i) =>
+          `<span class="acm-star ${i < s.rating ? 'on' : 'off'}">★</span>`
+        ).join('') + `<span class="acm-rating-text">${RATING_TEXT[s.rating]||''}</span>`
+      : '<span class="acm-rating-text" style="margin-left:0">Chưa đánh giá</span>';
+
+    // Order ID
+    const orderHtml = s.orderId
+      ? `<div class="acm-info-row">
+           <span class="acm-info-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></span>
+           <span class="acm-order-tag">${escHtml(s.orderId)}</span>
+         </div>` : '';
+
+    return `
+      <div class="acm-card" id="acm-card-${s.id}">
+        <div class="acm-card-accent ${accent}"></div>
+        <div class="acm-card-header">
+          <div class="acm-card-user">
+            <div class="acm-avatar">${escHtml(initial)}</div>
+            <div>
+              <div class="acm-user-name">${escHtml(s.name)}</div>
+              <div class="acm-user-date">${escHtml(dateStr)}</div>
+            </div>
+          </div>
+          <div class="acm-card-header-right">
+            <button class="acm-delete-btn" onclick="acmDeleteOne('${s.id}')" title="Xóa tin nhắn này">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+            </button>
+            <span class="topic-badge ${badgeCls}">${escHtml(s.topicLabel||s.topic)}</span>
+          </div>
+        </div>
+
+        <div class="acm-card-body">
+          <!-- Email -->
+          <div class="acm-info-row">
+            <span class="acm-info-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></span>
+            <span class="acm-info-val">${escHtml(s.email||'—')}</span>
+          </div>
+
+          <!-- Phone -->
+          <div class="acm-info-row">
+            <span class="acm-info-icon"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 13a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.6 2.18h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 9.91a16 16 0 0 0 6.08 6.08l.91-.91a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span class="acm-info-val mono">${escHtml(s.phone||'—')}</span>
+          </div>
+
+          <!-- Order ID if any -->
+          ${orderHtml}
+
+          <!-- Rating -->
+          <div class="acm-stars">${starsHtml}</div>
+
+          <!-- Message -->
+          <div class="acm-message-block">
+            <div class="acm-message-label">Nội dung tin nhắn</div>
+            <div class="acm-message-text" id="acm-msg-${s.id}">${escHtml(s.message)}</div>
+            ${s.message.length > 120
+              ? `<button class="acm-message-expand" onclick="acmToggleMsg('${s.id}',this)">Xem thêm ↓</button>`
+              : ''}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function acmToggleMsg(id, btn) {
+  const el = document.getElementById('acm-msg-' + id);
+  if (!el) return;
+  const expanded = el.classList.toggle('expanded');
+  btn.textContent = expanded ? 'Thu gọn ↑' : 'Xem thêm ↓';
+}
+
+function acmDeleteOne(id) {
+  const saved = JSON.parse(localStorage.getItem('ahu_contact_submissions') || '[]');
+  localStorage.setItem('ahu_contact_submissions', JSON.stringify(saved.filter(s => s.id !== id)));
+  updateContactBadge();
+  renderAdminContacts();
+  showToast('Đã xóa tin nhắn', 'success');
+}
+
+function clearAllContacts() {
+  if (!confirm('Xóa tất cả tin nhắn? Hành động này không thể hoàn tác.')) return;
+  localStorage.removeItem('ahu_contact_submissions');
+  updateContactBadge();
+  // Cập nhật cả trang contact nếu đang mở
+  if (typeof updateContactStats === 'function') updateContactStats();
+  renderAdminContacts();
+  showToast('Đã xóa tất cả tin nhắn', 'success');
+}
